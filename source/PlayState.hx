@@ -1129,14 +1129,14 @@ class PlayState extends MusicBeatState
 		#if LUA_ALLOWED
 		for (notetype in noteTypeMap.keys())
 		{
-			var luaToLoad:String = Paths.modFolders('custom_notetypes/' + notetype + '.lua');
+			var luaToLoad:String = SUtil.resolveCI(Paths.modFolders('custom_notetypes/' + notetype + '.lua'));
 			if(FileSystem.exists(luaToLoad))
 			{
 				luaArray.push(new FunkinLua(luaToLoad));
 			}
 			else
 			{
-				luaToLoad = SUtil.getPath() + Paths.getPreloadPath('custom_notetypes/' + notetype + '.lua');
+				luaToLoad = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath('custom_notetypes/' + notetype + '.lua'));
 				if(FileSystem.exists(luaToLoad))
 				{
 					luaArray.push(new FunkinLua(luaToLoad));
@@ -1145,14 +1145,14 @@ class PlayState extends MusicBeatState
 		}
 		for (event in eventPushedMap.keys())
 		{
-			var luaToLoad:String = Paths.modFolders('custom_events/' + event + '.lua');
+			var luaToLoad:String = SUtil.resolveCI(Paths.modFolders('custom_events/' + event + '.lua'));
 			if(FileSystem.exists(luaToLoad))
 			{
 				luaArray.push(new FunkinLua(luaToLoad));
 			}
 			else
 			{
-				luaToLoad = SUtil.getPath() + Paths.getPreloadPath('custom_events/' + event + '.lua');
+				luaToLoad = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath('custom_events/' + event + '.lua'));
 				if(FileSystem.exists(luaToLoad))
 				{
 					luaArray.push(new FunkinLua(luaToLoad));
@@ -1594,7 +1594,7 @@ class PlayState extends MusicBeatState
 		if(name == null || name.length < 1) return false;
 		var rel:String = 'characters/' + name + '.json';
 		#if sys
-		if(FileSystem.exists(Paths.modFolders(rel))) return true;
+		if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(rel)))) return true;
 		if(FileSystem.exists(SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(rel)))) return true;
 		#end
 		try
@@ -1611,11 +1611,11 @@ class PlayState extends MusicBeatState
 		var doPush:Bool = false;
 		var luaFile:String = 'characters/' + name + '.lua';
 		#if MODS_ALLOWED
-		if(FileSystem.exists(Paths.modFolders(luaFile))) {
-			luaFile = Paths.modFolders(luaFile);
+		if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(luaFile)))) {
+			luaFile = SUtil.resolveCI(Paths.modFolders(luaFile));
 			doPush = true;
 		} else {
-			luaFile = SUtil.getPath() + Paths.getPreloadPath(luaFile);
+			luaFile = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(luaFile));
 			if(FileSystem.exists(luaFile)) {
 				doPush = true;
 			}
@@ -5353,7 +5353,7 @@ class PlayState extends MusicBeatState
 		}
 
 		#if MODS_ALLOWED
-		var luaToLoad:String = Paths.modFolders(luaFile);
+		var luaToLoad:String = SUtil.resolveCI(Paths.modFolders(luaFile));
 		if(FileSystem.exists(luaToLoad))
 		{
 			luaArray.push(new FunkinLua(luaToLoad));
@@ -5361,7 +5361,7 @@ class PlayState extends MusicBeatState
 		}
 		else
 		{
-			luaToLoad = Paths.getPreloadPath(luaFile);
+			luaToLoad = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(luaFile));
 			if(FileSystem.exists(luaToLoad))
 			{
 				luaArray.push(new FunkinLua(luaToLoad));
@@ -5369,8 +5369,8 @@ class PlayState extends MusicBeatState
 			}
 		}
 		#elseif sys
-		var luaToLoad:String = Paths.getPreloadPath(luaFile);
-		if(OpenFlAssets.exists(luaToLoad))
+		var luaToLoad:String = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(luaFile));
+		if(FileSystem.exists(luaToLoad))
 		{
 			luaArray.push(new FunkinLua(luaToLoad));
 			return true;

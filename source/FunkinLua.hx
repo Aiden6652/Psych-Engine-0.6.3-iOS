@@ -83,6 +83,11 @@ class FunkinLua {
 	
 	public function new(script:String) {
 		#if LUA_ALLOWED
+		// [AE-iOS] 统一大小写回退：AE 的 lua 脚本大量混写大小写/带空格，
+		// dofile 直接用传入路径，iOS 大小写敏感必须先回退到真实路径。
+		#if sys
+		script = SUtil.resolveCI(script);
+		#end
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
 		Lua.init_callbacks(lua);
@@ -572,17 +577,17 @@ class FunkinLua {
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
 			var doPush = false;
 			#if MODS_ALLOWED
-			if(FileSystem.exists(Paths.modFolders(cervix)))
+			if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(cervix))))
 			{
 				cervix = Paths.modFolders(cervix);
 				doPush = true;
 			}
-			else if(FileSystem.exists(cervix))
+			else if(FileSystem.exists(SUtil.resolveCI(cervix)))
 			{
 				doPush = true;
 			}
 			else {
-				cervix = SUtil.getPath() + Paths.getPreloadPath(cervix);
+				cervix = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(cervix));
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -619,17 +624,17 @@ class FunkinLua {
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
 			var doPush = false;
 			#if MODS_ALLOWED
-			if(FileSystem.exists(Paths.modFolders(cervix)))
+			if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(cervix))))
 			{
 				cervix = Paths.modFolders(cervix);
 				doPush = true;
 			}
-			else if(FileSystem.exists(cervix))
+			else if(FileSystem.exists(SUtil.resolveCI(cervix)))
 			{
 				doPush = true;
 			}
 			else {
-				cervix = SUtil.getPath() + Paths.getPreloadPath(cervix);
+				cervix = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(cervix));
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -659,17 +664,17 @@ class FunkinLua {
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
 			var doPush = false;
 			#if MODS_ALLOWED
-			if(FileSystem.exists(Paths.modFolders(cervix)))
+			if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(cervix))))
 			{
 				cervix = Paths.modFolders(cervix);
 				doPush = true;
 			}
-			else if(FileSystem.exists(cervix))
+			else if(FileSystem.exists(SUtil.resolveCI(cervix)))
 			{
 				doPush = true;
 			}
 			else {
-				cervix = SUtil.getPath() + Paths.getPreloadPath(cervix);
+				cervix = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(cervix));
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -697,17 +702,17 @@ class FunkinLua {
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
 			var doPush = false;
 			#if MODS_ALLOWED
-			if(FileSystem.exists(Paths.modFolders(cervix)))
+			if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(cervix))))
 			{
 				cervix = Paths.modFolders(cervix);
 				doPush = true;
 			}
-			else if(FileSystem.exists(cervix))
+			else if(FileSystem.exists(SUtil.resolveCI(cervix)))
 			{
 				doPush = true;
 			}
 			else {
-				cervix = SUtil.getPath() + Paths.getPreloadPath(cervix);
+				cervix = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(cervix));
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -779,17 +784,17 @@ class FunkinLua {
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
 			var doPush = false;
 			#if MODS_ALLOWED
-			if(FileSystem.exists(Paths.modFolders(cervix)))
+			if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(cervix))))
 			{
 				cervix = Paths.modFolders(cervix);
 				doPush = true;
 			}
-			else if(FileSystem.exists(cervix))
+			else if(FileSystem.exists(SUtil.resolveCI(cervix)))
 			{
 				doPush = true;
 			}
 			else {
-				cervix = SUtil.getPath() + Paths.getPreloadPath(cervix);
+				cervix = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(cervix));
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -819,17 +824,17 @@ class FunkinLua {
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
 			var doPush = false;
 			#if MODS_ALLOWED
-			if(FileSystem.exists(Paths.modFolders(cervix)))
+			if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(cervix))))
 			{
 				cervix = Paths.modFolders(cervix);
 				doPush = true;
 			}
-			else if(FileSystem.exists(cervix))
+			else if(FileSystem.exists(SUtil.resolveCI(cervix)))
 			{
 				doPush = true;
 			}
 			else {
-				cervix = SUtil.getPath() + Paths.getPreloadPath(cervix);
+				cervix = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(cervix));
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -864,17 +869,17 @@ class FunkinLua {
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
 			var doPush = false;
 			#if MODS_ALLOWED
-			if(FileSystem.exists(Paths.modFolders(cervix)))
+			if(FileSystem.exists(SUtil.resolveCI(Paths.modFolders(cervix))))
 			{
 				cervix = Paths.modFolders(cervix);
 				doPush = true;
 			}
-			else if(FileSystem.exists(cervix))
+			else if(FileSystem.exists(SUtil.resolveCI(cervix)))
 			{
 				doPush = true;
 			}
 			else {
-				cervix = SUtil.getPath() + Paths.getPreloadPath(cervix);
+				cervix = SUtil.resolveCI(SUtil.getPath() + Paths.getPreloadPath(cervix));
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -2183,9 +2188,9 @@ class FunkinLua {
 			var path:String;
 			#if MODS_ALLOWED
 			path = Paths.modsJson(Paths.formatToSongPath(PlayState.SONG.song) + '/' + dialogueFile);
-			if(!FileSystem.exists(path))
+			if(!FileSystem.exists(SUtil.resolveCI(path)))
 			#end
-				path = SUtil.getPath() + Paths.json(Paths.formatToSongPath(PlayState.SONG.song) + '/' + dialogueFile);
+				path = SUtil.resolveCI(SUtil.getPath() + Paths.json(Paths.formatToSongPath(PlayState.SONG.song) + '/' + dialogueFile));
 
 			luaTrace('startDialogue: Trying to load dialogue: ' + path);
 
@@ -2248,7 +2253,7 @@ class FunkinLua {
 			var filepath:String = Paths.video(name);
 			var inMods:String = Paths.modFolders('videos/' + name + '.mp4');
 			#if sys
-			if(!FileSystem.exists(filepath) && FileSystem.exists(inMods)) filepath = inMods;
+			if(!FileSystem.exists(SUtil.resolveCI(filepath)) && FileSystem.exists(SUtil.resolveCI(inMods))) filepath = SUtil.resolveCI(inMods);
 			#end
 			vid.load(filepath, loop ? ['--input-repeat=999999'] : null);
 			if(vid.bitmap != null) {
