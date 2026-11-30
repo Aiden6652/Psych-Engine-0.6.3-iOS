@@ -92,18 +92,19 @@ jobs:
           haxelib git extension-androidtools https://github.com/MaysLastPlay77/extension-androidtools.git main || echo "skip androidtools"
           haxelib list
 
-      - name: 修补 hxcpp zlib（iOS 18.5 SDK 的 fdopen 宏冲突）
+      - name: 修补 hxcpp zlib（iOS 18.5 SDK fdopen 冲突，全版本）
         run: |
           set -Eeuo pipefail
-          ZUTIL="$HAXELIB_ROOT/hxcpp/git/project/thirdparty/zlib-1.2.13/zutil.h"
-          ZGUTS="$HAXELIB_ROOT/hxcpp/git/project/thirdparty/zlib-1.2.13/gzguts.h"
-          for F in "$ZUTIL" "$ZGUTS"; do
-            if [ -f "$F" ]; then
-              # zlib 1.2.13 在 Apple 平台 define fdopen(fd,mode) NULL，与 iOS 18.5 SDK
-              # 的 _stdio.h 中真实 fdopen() 声明冲突 -> expected identifier。注释掉该宏。
+          # 遍历 hxcpp 下所有 zlib-* 目录里的 zutil.h / gzguts.h
+          # git 版是 1.2.13，缓存 haxelib 版(4,3,2)是 1.2.11，两个都要补
+          find "$HAXELIB_ROOT/hxcpp" -type f \( -name zutil.h -o -name gzguts.h \) 2>/dev/null | while read -r F; do
+            case "$F" in
+              *zlib-*) ;;
+              *) continue ;;
+            esac
+            if grep -q 'define fdopen(fd,mode)' "$F"; then
               sed -i '' '/define fdopen(fd,mode)/s/^[[:space:]]*#/\/\/#/' "$F" || true
-              echo "patched: $F"
-              grep -n 'fdopen' "$F" | head -3 || true
+              echo "patched fdopen: $F"
             fi
           done
 
