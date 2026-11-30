@@ -156,8 +156,9 @@ class MainMenuState extends MusicBeatState
 
 		changeItem();
 
-		// AE 动态封面（数据驱动；无 AE 菜单数据则静默跳过，保留 PE 默认）
-		AECover.apply(this);
+		// AE 主菜单还原（数据驱动 + iOS 纹理安全；无 AE 数据/素材则静默降级到 PE 默认）
+		// AEMenu 是完整版（分层封面/按钮/气泡），AECover 仅保留给 StoryMenuState 做 story 背景
+		AEMenu.applyMainMenu(this);
 
 		#if ACHIEVEMENTS_ALLOWED
 		Achievements.loadAchievements();

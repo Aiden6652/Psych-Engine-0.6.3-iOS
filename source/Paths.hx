@@ -129,13 +129,27 @@ class Paths
 			var levelPath:String = '';
 			if(currentLevel != 'shared') {
 				levelPath = getLibraryPathForce(file, currentLevel);
+				#if sys
+				// [AE-iOS] 库(week6/week3/...)没注册到 OpenFL，exists 永远 false；
+				// 去掉 "库:" 前缀后查 Documents 真实文件。
+				var docTry:String = levelPath.substring(levelPath.indexOf(':') + 1);
+				if (SUtil.existsCI(SUtil.getPath() + docTry))
+					return levelPath;
+				#else
 				if (OpenFlAssets.exists(levelPath, type))
 					return levelPath;
+				#end
 			}
 
 			levelPath = getLibraryPathForce(file, "shared");
+			#if sys
+			var docTry2:String = levelPath.substring(levelPath.indexOf(':') + 1);
+			if (SUtil.existsCI(SUtil.getPath() + docTry2))
+				return levelPath;
+			#else
 			if (OpenFlAssets.exists(levelPath, type))
 				return levelPath;
+			#end
 		}
 
 		return getPreloadPath(file);
@@ -289,9 +303,18 @@ class Paths
 		}
 		#end
 
+		#if sys
+		// [AE-iOS] 带库的路径先去 "库:" 前缀，再查 Documents 真实文件
+		var realTry:String = getPath(key, type);
+		realTry = realTry.substring(realTry.indexOf(':') + 1);
+		if(SUtil.existsCI(SUtil.getPath() + realTry)) {
+			return true;
+		}
+		#else
 		if(OpenFlAssets.exists(getPath(key, type))) {
 			return true;
 		}
+		#end
 		return false;
 	}
 
@@ -304,9 +327,29 @@ class Paths
 			xmlExists = true;
 		}
 
-		return FlxAtlasFrames.fromSparrow((imageLoaded != null ? imageLoaded : image(key, library)), (xmlExists ? File.getContent(modsXml(key)) : file('images/$key.xml', library)));
+		var atlasImg:FlxGraphic = (imageLoaded != null ? imageLoaded : image(key, library));
+		#if sys
+		// [AE-iOS] XML 从 Documents 直读（带库的先去前缀），读不到再回退 OpenFL
+		var xmlStr:String = xmlExists ? File.getContent(modsXml(key)) : '';
+		if (xmlStr == '') {
+			var xp:String = getPath('images/$key.xml', TEXT, library);
+			xp = xp.substring(xp.indexOf(':') + 1);
+			xp = SUtil.resolveCI(SUtil.getPath() + xp);
+			if (FileSystem.exists(xp)) xmlStr = File.getContent(xp);
+		}
+		if (xmlStr == '') xmlStr = file('images/$key.xml', library);
+		return FlxAtlasFrames.fromSparrow(atlasImg, xmlStr);
+		#else
+		return FlxAtlasFrames.fromSparrow(atlasImg, (xmlExists ? File.getContent(modsXml(key)) : file('images/$key.xml', library)));
+		#end
+		#else
+		#if sys
+		var xp0:String = getPath('images/$key.xml', TEXT, library);
+		xp0 = xp0.substring(xp0.indexOf(':') + 1);
+		return FlxAtlasFrames.fromSparrow(image(key, library), File.getContent(SUtil.resolveCI(SUtil.getPath() + xp0)));
 		#else
 		return FlxAtlasFrames.fromSparrow(image(key, library), file('images/$key.xml', library));
+		#end
 		#end
 	}
 
@@ -320,9 +363,28 @@ class Paths
 			txtExists = true;
 		}
 
-		return FlxAtlasFrames.fromSpriteSheetPacker((imageLoaded != null ? imageLoaded : image(key, library)), (txtExists ? File.getContent(modsTxt(key)) : file('images/$key.txt', library)));
+		var atlasImg:FlxGraphic = (imageLoaded != null ? imageLoaded : image(key, library));
+		#if sys
+		var txtStr:String = txtExists ? File.getContent(modsTxt(key)) : '';
+		if (txtStr == '') {
+			var tp:String = getPath('images/$key.txt', TEXT, library);
+			tp = tp.substring(tp.indexOf(':') + 1);
+			tp = SUtil.resolveCI(SUtil.getPath() + tp);
+			if (FileSystem.exists(tp)) txtStr = File.getContent(tp);
+		}
+		if (txtStr == '') txtStr = file('images/$key.txt', library);
+		return FlxAtlasFrames.fromSpriteSheetPacker(atlasImg, txtStr);
+		#else
+		return FlxAtlasFrames.fromSpriteSheetPacker(atlasImg, (txtExists ? File.getContent(modsTxt(key)) : file('images/$key.txt', library)));
+		#end
+		#else
+		#if sys
+		var tp0:String = getPath('images/$key.txt', TEXT, library);
+		tp0 = tp0.substring(tp0.indexOf(':') + 1);
+		return FlxAtlasFrames.fromSpriteSheetPacker(image(key, library), File.getContent(SUtil.resolveCI(SUtil.getPath() + tp0)));
 		#else
 		return FlxAtlasFrames.fromSpriteSheetPacker(image(key, library), file('images/$key.txt', library));
+		#end
 		#end
 	}
 
