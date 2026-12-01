@@ -51,6 +51,8 @@ class MainMenuState extends MusicBeatState
 	// [AE-iOS] AE 按钮已切成"白色版/紫色版"两张图，选中时切换
 	var btnIdle:Array<FlxGraphic> = [];
 	var btnSel:Array<FlxGraphic> = [];
+	// [AE-iOS] 按钮固定缩放（create/changeItem 共用，避免选中放大压过间距）
+	static inline var BTN_SCALE:Float = 0.5;
 	var camFollow:FlxObject;
 	var camFollowPos:FlxObject;
 	var debugKeys:Array<FlxKey>;
@@ -120,7 +122,7 @@ class MainMenuState extends MusicBeatState
 		// 这里：清零帧偏移 + 固定等比缩放 + 居中竖排。
 		// [AE-iOS] 修复按钮重叠：原 btnGap=64 < 选中态高度(124*0.58≈72)，相邻项互相压住。
 		// 放大效果改由"灰白图/紫色图"切换体现，scale 固定，不再随选中放大；间距给足空隙。
-		var btnScale:Float = 0.5;
+		var btnScale:Float = BTN_SCALE;
 		var btnGap:Float = 84;
 		var topY:Float = (FlxG.height - ((optionShit.length - 1) * btnGap + 124 * btnScale)) / 2;
 
@@ -342,7 +344,7 @@ class MainMenuState extends MusicBeatState
 			var g:FlxGraphic = sel ? btnSel[spr.ID] : btnIdle[spr.ID];
 			if (g != null) spr.loadGraphic(g);
 			// [AE-iOS] scale 固定，选中态靠紫图区分，避免放大后超出 btnGap 造成重叠
-			spr.scale.set(btnScale, btnScale);
+			spr.scale.set(BTN_SCALE, BTN_SCALE);
 			spr.updateHitbox();
 			spr.screenCenter(X);
 
