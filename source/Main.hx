@@ -419,28 +419,34 @@ class Main extends Sprite
 			dateNow = StringTools.replace(dateNow, " ", "_");
 			dateNow = StringTools.replace(dateNow, ":", "'");
 
-			var path:String = "crash/" + "crash_" + dateNow + ".txt";
-			var errMsg:String = "";
+		var path:String = "crash/" + "crash_" + dateNow + ".txt";
+		SUtil.errMsg = "";
 
-			for (stackItem in callStack)
+		for (stackItem in callStack)
+		{
+			switch (stackItem)
 			{
-				switch (stackItem)
-				{
-					case FilePos(s, file, line, column):
-						errMsg += file + " (line " + line + ")\n";
-					default:
-						Sys.println(stackItem);
-				}
+				case FilePos(s, file, line, column):
+					SUtil.errMsg += file + " (line " + line + ")\n";
+				default:
+					Sys.println(stackItem);
 			}
+		}
 
-			errMsg += e.error;
+		SUtil.errMsg += '\n' + Std.string(e.error);
 
+		try
+		{
 			if (!FileSystem.exists(SUtil.getPath() + "crash"))
-			FileSystem.createDirectory(SUtil.getPath() + "crash");
+				FileSystem.createDirectory(SUtil.getPath() + "crash");
 
-			File.saveContent(SUtil.getPath() + path, errMsg + "\n");
+			File.saveContent(SUtil.getPath() + path, SUtil.errMsg + "\n");
+			// [AE-iOS] 固定文件名覆盖写，方便在设备上直接找 crash/last.txt
+			File.saveContent(SUtil.getPath() + "crash/last.txt", SUtil.errMsg + "\n");
+		}
+		catch (writeErr:Dynamic) {}
 
-			Sys.println(errMsg);
+		Sys.println(SUtil.errMsg);
 			Sys.println("Crash dump saved in " + Path.normalize(path));
 			Sys.println("Making a simple alert ...");
 

@@ -160,8 +160,10 @@ class StoryMenuState extends MusicBeatState
 			{
 				loadedWeeks.push(weekFile);
 				WeekData.setDirectoryFromWeek(weekFile);
-				var weekThing:MenuItem = new MenuItem(0, bgSprite.y + 396, WeekData.weeksList[i]);
-				weekThing.y += ((weekThing.height + 20) * num);
+				// [AE-iOS] 坐标统一：MenuItem.update 每帧把 y lerp 到
+				// (targetY*itemSpacing)+itemBaseY。创建时的初始 y 必须用同一公式，
+				// 否则两套坐标打架，所有 week 会挤在屏幕一处重叠（实机第三张图的症状）。
+				var weekThing:MenuItem = new MenuItem(0, (num * MenuItem.itemSpacing) + MenuItem.itemBaseY, WeekData.weeksList[i]);
 				weekThing.targetY = num;
 				grpWeekText.add(weekThing);
 

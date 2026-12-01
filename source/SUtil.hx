@@ -289,7 +289,7 @@ class SUtil
 		dateNow = StringTools.replace(dateNow, ":", "'");
 
 		var path:String = "crash/" + "crash_" + dateNow + ".txt";
-		var errMsg:String = "";
+		errMsg = "";
 
 		for (stackItem in callStack)
 		{
@@ -302,12 +302,18 @@ class SUtil
 			}
 		}
 
-		errMsg += e.error;
+		errMsg += '\n' + Std.string(e.error);
 
-		if (!FileSystem.exists(SUtil.getPath() + "crash"))
-		FileSystem.createDirectory(SUtil.getPath() + "crash");
+		try
+		{
+			if (!FileSystem.exists(SUtil.getPath() + "crash"))
+			FileSystem.createDirectory(SUtil.getPath() + "crash");
 
-		File.saveContent(SUtil.getPath() + path, errMsg + "\n");
+			File.saveContent(SUtil.getPath() + path, errMsg + "\n");
+			// [AE-iOS] 固定文件名覆盖写：设备上永远看 crash/last.txt 这一个文件即可
+			File.saveContent(SUtil.getPath() + "crash/last.txt", errMsg + "\n");
+		}
+		catch (writeErr:Dynamic) {}
 
 		Sys.println(errMsg);
 		Sys.println("Crash dump saved in " + Path.normalize(path));

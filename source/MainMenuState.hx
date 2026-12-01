@@ -118,9 +118,11 @@ class MainMenuState extends MusicBeatState
 		// stock 的 screenCenter(X) 不认这个帧偏移，导致按钮被横向推出屏幕、逐项纵向错开
 		// （你看到的 "LAY / FR / ARDS / DITS" 半个词溢出就是这个原因）。
 		// 这里：清零帧偏移 + 固定等比缩放 + 居中竖排。
-		var btnScale:Float = 0.48;
-		var btnGap:Float = 64;
-		var topY:Float = (FlxG.height - ((optionShit.length - 1) * btnGap)) / 2;
+		// [AE-iOS] 修复按钮重叠：原 btnGap=64 < 选中态高度(124*0.58≈72)，相邻项互相压住。
+		// 放大效果改由"灰白图/紫色图"切换体现，scale 固定，不再随选中放大；间距给足空隙。
+		var btnScale:Float = 0.5;
+		var btnGap:Float = 84;
+		var topY:Float = (FlxG.height - ((optionShit.length - 1) * btnGap + 124 * btnScale)) / 2;
 
 		for (i in 0...optionShit.length)
 		{
@@ -248,6 +250,16 @@ class MainMenuState extends MusicBeatState
 							{
 								var daChoice:String = optionShit[curSelected];
 
+								// [AE-iOS] 导航追踪：崩溃后看 crash/nav.txt 就知道最后点的是哪项
+								#if ios
+								try
+								{
+									sys.FileSystem.createDirectory(SUtil.getPath() + 'crash');
+									sys.io.File.saveContent(SUtil.getPath() + 'crash/nav.txt', 'main -> ' + daChoice + '\n' + Date.now().toString());
+								}
+								catch (e:Dynamic) {}
+								#end
+
 								switch (daChoice)
 								{
 									case 'story_mode':
@@ -329,8 +341,8 @@ class MainMenuState extends MusicBeatState
 			var sel:Bool = (spr.ID == curSelected);
 			var g:FlxGraphic = sel ? btnSel[spr.ID] : btnIdle[spr.ID];
 			if (g != null) spr.loadGraphic(g);
-			var sc:Float = sel ? 0.58 : 0.48; // [AE-iOS] 选中项放大
-			spr.scale.set(sc, sc);
+			// [AE-iOS] scale 固定，选中态靠紫图区分，避免放大后超出 btnGap 造成重叠
+			spr.scale.set(btnScale, btnScale);
 			spr.updateHitbox();
 			spr.screenCenter(X);
 
