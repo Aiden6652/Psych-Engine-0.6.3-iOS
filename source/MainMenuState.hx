@@ -338,23 +338,51 @@ class MainMenuState extends MusicBeatState
 		if (curSelected < 0)
 			curSelected = menuItems.length - 1;
 
+		// [AE-iOS] 导航追踪：切高亮也记录。崩溃后看 crash/nav.txt 就知道切到哪项崩的
+		#if ios
+		try
+		{
+			sys.FileSystem.createDirectory(SUtil.getPath() + 'crash');
+			sys.io.File.saveContent(SUtil.getPath() + 'crash/nav.txt', 'main select -> ' + optionShit[curSelected] + ' (' + curSelected + ')\n' + Date.now().toString());
+		}
+		catch (e:Dynamic) {}
+		#end
+
 		menuItems.forEach(function(spr:FlxSprite)
 		{
-			var sel:Bool = (spr.ID == curSelected);
-			var g:FlxGraphic = sel ? btnSel[spr.ID] : btnIdle[spr.ID];
-			if (g != null) spr.loadGraphic(g);
-			// [AE-iOS] scale 固定，选中态靠紫图区分，避免放大后超出 btnGap 造成重叠
-			spr.scale.set(BTN_SCALE, BTN_SCALE);
-			spr.updateHitbox();
-			spr.screenCenter(X);
-
-			if (sel)
+			// [AE-iOS] 每个按钮独立 try/catch：任何一张按钮图 splitBtn 失败(graphic=null)，
+			// 切到它时 getGraphicMidpoint()/loadGraphic() 都会在 flixel5 里直接抛错崩溃。
+			// 这里做三重保护：数组越界检查 + 紫图缺失回退白图 + 无 graphic 跳过相机跟随。
+			try
 			{
-				var add:Float = 0;
-				if(menuItems.length > 4) {
-					add = menuItems.length * 8;
+				var idx:Int = spr.ID;
+				var sel:Bool = (idx == curSelected);
+				var g:FlxGraphic = null;
+				if (sel)
+				{
+					g = (idx >= 0 && idx < btnSel.length) ? btnSel[idx] : null;
+					if (g == null && idx >= 0 && idx < btnIdle.length) g = btnIdle[idx]; // 紫图缺→回退白图
 				}
-				camFollow.setPosition(spr.getGraphicMidpoint().x, spr.getGraphicMidpoint().y - add);
+				else
+					g = (idx >= 0 && idx < btnIdle.length) ? btnIdle[idx] : null;
+
+				if (g != null) spr.loadGraphic(g);
+				spr.scale.set(BTN_SCALE, BTN_SCALE);
+				spr.updateHitbox();
+				spr.screenCenter(X);
+
+				if (sel && camFollow != null && spr.graphic != null)
+				{
+					var add:Float = 0;
+					if(menuItems.length > 4) add = menuItems.length * 8;
+					// [AE-iOS] 不用 getGraphicMidpoint()（flixel5 对 fromBitmapData graphic 的
+					// frame 访问在切图瞬间可能抛错），直接用几何中点算，行为等价且绝不崩
+					camFollow.setPosition(spr.x + spr.width / 2, spr.y + spr.height / 2 - add);
+				}
+			}
+			catch (e:Dynamic)
+			{
+				trace('[AE-iOS] changeItem guarded: ' + e);
 			}
 		});
 	}
